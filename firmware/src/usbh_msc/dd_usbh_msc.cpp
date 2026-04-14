@@ -177,50 +177,6 @@ USBH_Status USB_disk_write(
     return status;
 }
 
-void checkDataInEndpointClean(USB_OTG_CORE_HANDLE *pdev) {
-
-    URB_STATE URB_Status = dd_HCD_GetURB_State(pdev , MSC_Machine.hc_num_in);
-
-    switch (URB_Status) {
-
-        case URB_NOTREADY:
-            massert(0);
-        case URB_STALL:
-            massert(0);
-        case URB_ERROR:
-            massert(0);
-
-        case URB_IDLE:
-        case URB_DONE:
-            break;
-
-    }
-}
-
-void checkDataOutEndpointClean(USB_OTG_CORE_HANDLE *pdev) {
-
-    URB_STATE URB_Status = dd_HCD_GetURB_State(pdev, MSC_Machine.hc_num_out);
-
-    switch (URB_Status) {
-
-        case URB_NOTREADY:
-            massert(0);
-        case URB_STALL:
-            massert(0);
-        case URB_ERROR:
-            massert(0);
-
-        case URB_IDLE:
-        case URB_DONE:
-            break;
-    }
-}
-
-void checkDataEndpointsClean(USB_OTG_CORE_HANDLE *pdev) {
-    checkDataOutEndpointClean(pdev);
-    checkDataInEndpointClean(pdev);
-}
-
 //--------------------------------------------------------------
 //
 USBH_Status USB_disk_read(
