@@ -947,7 +947,7 @@ class Printer(Serial):
 
         (cmd, payload) = self.query(CmdGetStatus, expectedLen=38)
 
-        tup = struct.unpack("<BhhIIHHhhhBhHiHHH", payload[:38])
+        tup = struct.unpack("<BhhIIHHHhhBhHiHHH", payload[:38])
 
         status = argparse.Namespace()
 
