@@ -283,7 +283,7 @@ void JumpToBootloader() {
 
 void spiInit() {
 
-#if defined(HASFILAMENTSENSOR)
+#if defined(HASFILAMENTSENSOR) || defined(RUNFILAMENTSENSOR)
     //
     // Filamentsensor is connected to USART2 in *spi-like* mode
     //
