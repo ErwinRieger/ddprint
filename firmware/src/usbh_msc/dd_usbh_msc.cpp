@@ -354,9 +354,17 @@ USBH_Status dd_USBH_MSC_HandleBOTXfer (USB_OTG_CORE_HANDLE *pdev ,USBH_HOST *pho
           // timeout = millis() + USBH_TIMEOUT_SHORT;
         }
       }   
-      else if(URB_Status >= URB_NOTREADY) // URB_NOTREADY, error or stall
+      else if(URB_Status == URB_NOTREADY)
       {
-        massert(0);
+        /* Nack received from device, resend CBW */
+        dd_USBH_BulkSendData (pdev,
+                           USBH_MSC_CBWData.CBWArray, 
+                           USBH_MSC_BOT_CBW_PACKET_LENGTH_31 , 
+                           MSC_Machine.hc_num_out);
+      }     
+      else if (URB_Status == URB_ERROR || URB_Status == URB_STALL)
+      {
+        usbh_msc.BOTState  = USBH_BOTSTATE_BOT_ERROR_OUT;
       }
       break;
 
@@ -390,16 +398,15 @@ USBH_Status dd_USBH_MSC_HandleBOTXfer (USB_OTG_CORE_HANDLE *pdev ,USBH_HOST *pho
       }
       else if(URB_Status == URB_NOTREADY)
       {
-        massert(0);
+        /* Nack received from device, re-request last packet */
+        usbh_msc.BOTState = USBH_BOTSTATE_BOT_DATAIN_STATE;
       }     
-      // else if(URB_Status == URB_STALL)
-      else if (URB_Status >= URB_ERROR) // error or stall
+      else if (URB_Status == URB_ERROR || URB_Status == URB_STALL)
       {
-        massert(0);
+
         /* This is Data Stage STALL Condition */
         // error_direction = USBH_MSC_DIR_IN;
-        usbh_msc.BOTState  = USBH_BOTSTATE_BOT_ERROR_IN;
-        
+        usbh_msc.BOTState  = USBH_BOTSTATE_BOT_ERROR_IN;        
         /* Refer to USB Mass-Storage Class : BOT (www.usb.org) 
         6.7.2 Host expects to receive data from the device
         3. On a STALL condition receiving data, then:
@@ -443,13 +450,8 @@ USBH_Status dd_USBH_MSC_HandleBOTXfer (USB_OTG_CORE_HANDLE *pdev ,USBH_HOST *pho
         /* Nack received from device, resend last packet */
         usbh_msc.BOTState = USBH_BOTSTATE_BOT_DATAOUT_STATE;
       }
-      else if (URB_Status == URB_ERROR)
+      else if (URB_Status == URB_ERROR || URB_Status == URB_STALL)
       {
-        massert(0); 
-      }
-      else if (URB_Status == URB_STALL)
-      {
-        massert(0);
         // error_direction = USBH_MSC_DIR_OUT;
         usbh_msc.BOTState  = USBH_BOTSTATE_BOT_ERROR_OUT;
         
@@ -508,7 +510,7 @@ USBH_Status dd_USBH_MSC_HandleBOTXfer (USB_OTG_CORE_HANDLE *pdev ,USBH_HOST *pho
       }
       else if(URB_Status == URB_NOTREADY)
       {
-        massert(0);
+        usbh_msc.BOTState = USBH_BOTSTATE_RECEIVE_CSW_STATE;
       }     
       else if(URB_Status == URB_ERROR) // error or stall
       {
