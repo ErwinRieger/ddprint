@@ -1592,7 +1592,9 @@ void Printer::runHotEndFan() {
 
 void Printer::underrunError() {
 
-    printer.bufferLow = min((uint32_t)printer.bufferLow+1, (uint32_t)0xffff);
+    if (printer.bufferLow < 0xffff) {
+        printer.bufferLow++;
+    }
 
     // txBuffer.sendResponseStart(RespUnsolicitedMsg);
     // txBuffer.sendResponseUint8(BufDebug);
@@ -1991,7 +1993,7 @@ void Printer::cmdGetStatus() {
     txBuffer.sendResponseUInt32(swapDev.getSize());
     txBuffer.sendResponseUInt16(sDReader.available());
     txBuffer.sendResponseUInt16(stepBuffer.size());
-    txBuffer.sendResponseInt16(bufferLow);
+    txBuffer.sendResponseUInt16(bufferLow);
     txBuffer.sendResponseUInt16(target_temperature_bed);
     txBuffer.sendResponseUInt16(target_temperature[0]);
     txBuffer.sendResponseUint8(tempControl.getPwmOutput());
@@ -2123,7 +2125,8 @@ void Printer::checkPowerOff(uint32_t m) {
 
 bool Printer::stepsAvailable() {
 
-    return sDReader.available() > 512;
+    // return sDReader.available() > 512;
+    return swapDev.available() > 512;
 }
 
 void Printer::cmdDumpMassStorage(uint32_t block) {
@@ -2856,11 +2859,13 @@ void loop() {
         timer.run(m);
 
         // Statistics: minimum number of steps left in stepbuffer
+        StepBufferBase::_IndexType stepBufferSize = stepBuffer.size();
         if (printer.printerState == Printer::StateStart) {
-            printer.minBuffer = min(stepBuffer.size(), printer.minBuffer);
+            if (stepBufferSize < printer.minBuffer)
+                printer.minBuffer = stepBufferSize;
         }
         else {
-            printer.minBuffer = stepBuffer.bufferSize();
+            printer.minBuffer = stepBufferSize;
         }
 
 #if defined(HASFILAMENTSENSOR) || defined(RUNFILAMENTSENSOR)

@@ -88,7 +88,7 @@ class Printer {
 
     public:
 
-        uint16_t minBuffer;
+        volatile uint16_t minBuffer;
 
         uint16_t underTemp;
         uint16_t underGrip;
@@ -110,7 +110,7 @@ class Printer {
 
         MoveType moveType;
 
-        int16_t bufferLow;
+        volatile uint16_t bufferLow;
 
         Printer();
         void printerInit();
