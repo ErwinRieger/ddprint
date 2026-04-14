@@ -63,6 +63,8 @@ struct CircularBuffer {
 template <class ElementType>
 struct Buffer256 {
 
+    typedef uint8_t _IndexType;
+
     ElementType _ringbuffer_array[256];
     uint8_t _ringbuffer_head;
     uint8_t _ringbuffer_tail;
