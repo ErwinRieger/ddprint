@@ -33,3 +33,17 @@ Dieses Verzeichnis sammelt unfertige Veröffentlichungsunterlagen, Entwürfe und
 - [ ] **Symlinks & Medien**:
   - Ungültigen Symlink `videos -> /mnt/disk3/erwin/ddprint_videos` bereinigen.
 - [ ] *Abschluss*: Ordner auflösen und entfernen.
+
+---
+
+### 4. `examples/` (Relevanz & Tool-Verfügbarkeit)
+- [ ] **Relevanz der Datensätze prüfen**:
+  - `backlog/examples/calibration/`: `flowrateMeasurement.raw.json.2 / .3`, `flowrate.dat` (Hotend-Sprungantworten/Auto-Temp). Prüfen: Werden diese Daten noch für Unittests/Doku gebraucht oder obsolet?
+  - `backlog/examples/sensor_data/`: `feeder_uniformity.csv` (1019 Messpunkte), `testFeederUniformity.gnuplot`. Prüfen: Relevanz für Feeder-Rundlauf-Diagnose noch gegeben?
+  - `backlog/examples/s3d_profiles/`: Simplify3D-Profile (`*.fff`). Prüfen: Ist S3D noch Ziel-Slicer oder Ablösung durch moderne Slicer (Cura, PrusaSlicer, Orca)?
+- [ ] **Verfügbarkeit & Zustand der Auswerte-Tools prüfen**:
+  - `scripts/plot_flowrate.py`: Liest `flowrateMeasurement.raw.json.*` und berechnet Polynom-Fits. Auf Python 3 portiert – prüfen, ob im Host-Workflow noch aktiv oder durch andere Routinen ersetzt.
+  - `scripts/fft_feeder_analysis.py`: Führt FFT-Analyse auf `feeder_uniformity.csv` aus. Auf Python 3 portiert – prüfen, ob als Wartungstool behalten werden soll.
+  - `scripts/mergeCalibration.py`: Existierendes Tool in `scripts/`. Prüfen, ob kompatibel mit aktuellen Profilen.
+  - Gnuplot-Skripte (`*.gnuplot`): Prüfen, ob noch genutzt oder komplett durch Matplotlib abgelöst.
+- [ ] *Abschluss*: Veraltetes löschen; nur aktiv gepflegte Referenzen zurück nach `examples/` überführen.

@@ -1,0 +1,47 @@
+
+mit Ki/2 und debug window t66/10:
+
+T1: 190
+t: 388.82, TempAvg: 189.8, target flowrate: 3.207 mm³/s, actual flowrate: 2.87 mm³/s, current ratio: 0.89
+pwm avg valid: 76.0
+pwm in 5% tolerance band, break
+
+
+T1: 250
+t: 153.31, TempAvg: 244.7, target flowrate: 17.681 mm³/s, actual flowrate: 15.83 mm³/s, current ratio: 0.90
+pwm avg valid: 143.424
+pwm in 5% tolerance band, break
+
+K = (15.83-2.87) / (143.424-76.0) = 0.1922
+
+T1: 200
+t: 983.47, TempAvg: 199.1, target flowrate: 6.806 mm³/s, actual flowrate: 5.69 mm³/s, current ratio: 0.84
+pwm avg valid: 86.688
+
+K = ((15.83*0.7)-(6.0*0.7)) / (143.424-90.0) = 0.1288
+
+K = (15.83-4.2) / (143.424-90.0) = 0.2177
+###############################################################################################
+
+T1: 200
+t: 983.47, TempAvg: 199.1, target flowrate: 6.806 mm³/s, actual flowrate: 5.69 mm³/s, current ratio: 0.84
+pwm avg valid: 86.688
+
+T1: 250
+t: 153.31, TempAvg: 244.7, target flowrate: 17.681 mm³/s, actual flowrate: 15.83 mm³/s, current ratio: 0.90
+pwm avg valid: 143.424
+
+K = (15.8-5.7) / (143-87.0) = 0.1804
+Ktemp = (15.8-5.7) / (250-200) = 0.2020
+
+
+
+
+
+
+
+
+
+
+
+
