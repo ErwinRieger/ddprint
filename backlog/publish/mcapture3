@@ -1,0 +1,18 @@
+
+
+# usage: mcapture3.sh <videodev1> <outuput1> <videodev2> <output2> <console-output>
+
+set -x
+
+# record camera1
+mcapture.sh "$1" "$2" &
+
+# record camera2
+mcapture.sh "$3" "$4" &
+
+# record console
+ffmpeg -y -f fbdev -i /dev/fb0 $5.avi &
+
+read -p "press return to stop recording..." in
+killall -TERM mpv ffmpeg
+

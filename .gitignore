@@ -1,4 +1,31 @@
+# Editors & OS
 *.swp
+*.swo
+*~
+*.bak
+*.orig
 *.vim
-*.rst.txt
 tags
+.vscode/
+.idea/
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Compiler intermediates (keep release hex/bin in build/)
+*.o
+*.d
+
+# Logs & Diagnostics
+*.log
+
+# Local Tooling & Scratch
+*.rst.txt
+.codegraph/
+scratch/
