@@ -39,6 +39,15 @@ class ArgRange(object):
     def __repr__(self):
         return "%.2f:%.2f" % (self.start, self.end)
 
+def parseSmatList(smatArg):
+    """Parse -smat/--smat comma-separated profile list. Duplicates are allowed."""
+    if not smatArg:
+        return []
+    items = [item.strip() for item in smatArg.split(",")]
+    if any(not item for item in items):
+        raise ValueError(f"Invalid -smat list (empty entry): '{smatArg}'")
+    return items
+
 def addCommonArguments(argParser):
 
     # Serial device
@@ -66,7 +75,7 @@ def addCommonArguments(argParser):
     argParser.add_argument("-advstepheight", dest="advStepHeight", action="store", type=int, help="Gradual advance: height of each step (number of layers).")
 
     # Material profile
-    argParser.add_argument("-smat", dest="smat", action="store", help="Name of specific material profile to use.")
+    argParser.add_argument("-smat", "--smat", dest="smat", action="store", help="Name of specific material profile(s) to use, comma-separated (T0=first, T1=second, ...).")
 
     # Debug/testing
     # fake endstops as long we have no real ones

@@ -18,7 +18,7 @@
 # along with ddprint.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-import math
+import math, re
 import packedvalue
 import shutil, os
 
@@ -170,6 +170,10 @@ class UM2GcodeParser:
                 }
 
         self.layerPart = "unknown"
+        self.currentTool = 0
+        self.toolsUsed = []
+        self.toolChanges = []
+        self.preParseWarnings = []
 
     # Set current virtual printer position
     def setPos(self, point):
@@ -192,7 +196,7 @@ class UM2GcodeParser:
     #
     # Returns: number of gcode lines to preload.
     # 
-    def preParse(self, fn):
+    def preParse(self, fn, smatList=None):
 
         # lenavg = movingavg.MovingAvg(100)
 
@@ -210,6 +214,9 @@ class UM2GcodeParser:
         pos = [0.0, 0.0, 0.0] # use vector 3 here
         lineNumber = 0
         preloadLines = 1000 # Download 1000 lines before print-start, at least.
+        toolsSeen = set()
+        toolChanges = []
+        prevTool = 0
 
         self.logger.log("Pre-parsing ", tmpfname)
 
@@ -223,6 +230,14 @@ class UM2GcodeParser:
                 # Look for movement codes
                 tokens = line.split()
                 cmd = tokens[0]
+
+                if re.match(r"^T\d+$", cmd):
+                    toolIdx = int(cmd[1:])
+                    toolsSeen.add(toolIdx)
+                    if toolIdx != prevTool:
+                        toolChanges.append({"line": lineNumber, "z": pos[2], "tool": toolIdx})
+                        prevTool = toolIdx
+                    continue
 
                 if cmd == "G1" or cmd == "G0":
                 
@@ -284,6 +299,32 @@ class UM2GcodeParser:
                         pos[dim] = values[dimC]
 
         f.seek(0) # rewind
+
+        self.toolsUsed = sorted(toolsSeen)
+        self.toolChanges = toolChanges
+        self.preParseWarnings = []
+
+        smatCount = len(smatList) if smatList else 0
+        if self.toolsUsed:
+            maxTool = self.toolsUsed[-1]
+            if smatCount > 0 and maxTool >= smatCount:
+                f.close()
+                raise ValueError(
+                    "G-code uses tool T%d, but only %d -smat profile(s) provided." % (maxTool, smatCount)
+                )
+            if smatCount == 0 and maxTool > 0:
+                f.close()
+                raise ValueError(
+                    "G-code uses tool T%d, but no -smat profiles provided." % maxTool
+                )
+            if smatCount > maxTool + 1:
+                msg = "Provided %d -smat profiles, but G-code only uses up to T%d." % (smatCount, maxTool)
+                self.preParseWarnings.append(msg)
+                print("WARNING:", msg)
+        elif smatCount > 1:
+            msg = "Provided %d -smat profiles, but G-code contains no tool select commands." % smatCount
+            self.preParseWarnings.append(msg)
+            print("WARNING:", msg)
 
         preloadLines = min(preloadLines, lineNumber)
 
@@ -354,6 +395,10 @@ class UM2GcodeParser:
                 return
 
             # print "line:", tokens
+            if re.match(r"^T\d+$", cmd):
+                self.tool_select(int(cmd[1:]), line)
+                return
+
             try:
                 meth = self.commands[cmd]
             except KeyError:
@@ -483,8 +528,14 @@ class UM2GcodeParser:
     def m907_motor_current(self, line, values):
         self.logger.log("ignoring m907 (motor current)")
 
+    def tool_select(self, toolIndex, line):
+        self.logger.log("tool select T%d (%s)" % (toolIndex, line))
+        if toolIndex != self.currentTool:
+            self.currentTool = toolIndex
+            self.planner.tool_change(toolIndex)
+
     def t0(self, line, values):
-        self.logger.log("ignoring t0 (tool select)")
+        self.tool_select(0, line)
 
     def g4_dwell(self, line, values):
         if "P" in values:

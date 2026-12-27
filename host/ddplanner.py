@@ -34,6 +34,7 @@ from ddprintcommands import CmdNop
 from ddprintstates import HeaterEx1, HeaterBed, PrintModeManual, PrintModePrinting
 from ddadvance import Advance
 from ddprofile import NozzleProfile, MatProfile
+from ddargs import parseSmatList
 
 #####################################################################
 
@@ -633,6 +634,9 @@ class Planner (object):
 
     # Called from gcode parser,
     # set strength aka workingpoint
+    def tool_change(self, toolIndex):
+        print("XXX tool change to T%d not implemented yet" % toolIndex)
+
     def m901(self, values):
         
         print("XXX m901 set workingpoint not implemented", values)
@@ -1411,12 +1415,25 @@ def initMatProfile(args, printer, nozzleProfile):
     if nozzleProfile:
         nozzle = nozzleProfile.getSizeI()
 
-    mat = MatProfile(
-            args.mat, args.smat,
+    smatList = parseSmatList(args.smat)
+    if smatList:
+        matProfiles = [
+            MatProfile(
+                args.mat, smatName,
+                printer.getPrinterName(),
+                printer.printerProfile.getHwVersionI(),
+                nozzle
+            )
+            for smatName in smatList
+        ]
+        mat = matProfiles[0]
+    else:
+        mat = MatProfile(
+            args.mat, None,
             printer.getPrinterName(),
             printer.printerProfile.getHwVersionI(),
             nozzle
-            )
+        )
 
     # Overwrite settings from material profile with command line arguments:
     if args.t0:

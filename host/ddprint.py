@@ -365,7 +365,10 @@ def main():
 
         planner.setPrintMode(PrintModePrinting)
 
-        (f, preloadLines) = parser.preParse(args.gfile)
+        smatList = ddargs.parseSmatList(args.smat)
+        (f, preloadLines) = parser.preParse(args.gfile, smatList=smatList)
+        if parser.toolChanges:
+            print("Detected %d toolchange(s): %s" % (len(parser.toolChanges), parser.toolChanges))
         lineNr = 0
         for line in f:
             parser.execute_line(line)
