@@ -95,6 +95,10 @@
     // Mainboard fan in parallel with parts cooling fan, define a minimal
     // PWM value here to keep mainboard fan running
     #define MIN_FAN_PWM 70
+
+    // Temporary test build: cold extrusion for filament-free tests on acer2/Ender5
+    #define COLDEXTRUSION 1
+    #define RUNFILAMENTSENSOR 1
 #elif MOTHERBOARD == 6
     //
     // Anycubic I3 trigorilla

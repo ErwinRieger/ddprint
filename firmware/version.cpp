@@ -1,2 +1,2 @@
-const char *buildversion = "78081";
-const char *builddate = "2026-04-08";
+const char *buildversion = "78078";
+const char *builddate = "2026-12-27";
